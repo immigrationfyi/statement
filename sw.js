@@ -8,7 +8,7 @@
  *
  * Bump CACHE_VERSION whenever index.html, the manifest, or the icons change.
  */
-const CACHE_VERSION = "statement-v2";
+const CACHE_VERSION = "statement-v3";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 

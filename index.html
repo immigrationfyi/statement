@@ -665,10 +665,10 @@ function buildPDF(){
       mText(titles[0], 'left', true); y += ldm;
       mText(titles[1], 'left', true); y += ldm;
       mText('Between:', 'left'); y += ldm * 2.5;
-      mText(partyAppellant.toUpperCase(), 'center', true); y += ldm;
+      mText(partyAppellant.toUpperCase(), 'center', true); y += ldm * 1.5;
       mText('Appellant', 'right'); y += ldm * 1.6;
       mText('AND', 'center'); y += ldm * 2.6;
-      mText('THE SECRETARY OF STATE FOR THE HOME DEPARTMENT', 'center', true); y += ldm;
+      mText('THE SECRETARY OF STATE FOR THE HOME DEPARTMENT', 'center', true); y += ldm * 1.5;
       mText('Respondent', 'right'); y += ldm * 1.8;
     } else {
       if (val('caseRef').trim())   { mText('Application Reference: ' + val('caseRef').trim(), 'left'); y += ldm; }

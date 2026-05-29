@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Witness Statement | Immigration.FYI</title>
+<meta name="description" content="Write a witness statement for a UK immigration or asylum matter, with plain-English prompts or a formal tribunal layout, and save it as a PDF. Everything runs in your browser; nothing is uploaded.">
+<link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<!-- PWA: installable, offline-capable; nothing is uploaded -->
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0d2d40">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Statement">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  /* Immigration.FYI petrol/lime palette (shared with the other tools) */
+  :root{
+    --bg:#0d2d40; --surf:#12384f; --surf2:#0a2331; --surf3:#1a4863;
+    --text:#eaf2f6; --muted:#9fb8c6; --faint:#6f8a9a;
+    --accent:#8bd026; --accent-hover:#a4e23a; --accent2:#1f9fd0;
+    --accent-btn-text:#06210a; --accent-dim:rgba(139,208,38,.22); --accent-bg:rgba(31,159,208,.10);
+    --border:#27506a; --danger:#ff6b6b; --red-bg:rgba(255,107,107,.13); --success:#8bd026; --green-bg:rgba(139,208,38,.12);
+    --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.18),0 4px 16px rgba(0,0,0,.28);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scrollbar-width:thin;scrollbar-color:var(--surf3) transparent;overflow-x:clip}
+  body{margin:0;font-family:var(--font);font-size:16px;color:var(--text);background:var(--bg);line-height:1.45}
+  a{color:var(--accent2)}
+  h1,h2,h3{margin:0;line-height:1.2}
+  button{font-family:inherit}
+
+  /* top banner */
+  .topbar{background:var(--surf2);color:var(--text);display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:12px 18px;position:sticky;top:0;z-index:50;border-bottom:2px solid var(--accent)}
+  .topbar .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.1rem;color:var(--text)}
+  .topbar .brand .logo{width:26px;height:26px;flex:0 0 auto;border-radius:6px}
+  .tb-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+  .hbtn{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;line-height:1;font-family:inherit;font-size:.8rem;font-weight:700;letter-spacing:.02em;text-decoration:none;color:var(--accent);border:1px solid var(--accent);border-radius:5px;padding:8px 13px;white-space:nowrap;cursor:pointer;background:transparent}
+  .hbtn:hover{background:var(--accent);color:var(--accent-btn-text)}
+  .dropdown{position:relative}
+  .dropdown-menu{position:absolute;right:0;top:calc(100% + 8px);background:var(--surf);color:var(--text);
+    border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);min-width:230px;padding:6px;display:none;z-index:60}
+  .dropdown.open .dropdown-menu{display:block}
+  .dropdown-menu a{display:block;padding:9px 12px;border-radius:7px;text-decoration:none;color:var(--text);font-size:.9rem;font-weight:600}
+  .dropdown-menu a:hover{background:var(--accent-dim)}
+
+  /* layout */
+  .wrap{max-width:820px;margin:0 auto;padding:20px 16px 60px}
+  .intro{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:18px;box-shadow:var(--shadow)}
+  .intro h1{font-size:1.28rem;margin-bottom:6px}
+  .intro p{margin:.4rem 0 0;color:var(--muted);font-size:.93rem}
+  .intro .privacy{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:.82rem;
+    color:var(--success);background:var(--green-bg);border:1px solid var(--border);border-radius:999px;padding:4px 11px}
+
+  .card{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;margin-bottom:16px}
+  .card.hidden{display:none}
+  .sec-hdr{background:var(--surf2);border-radius:999px;padding:.25rem .75rem;font-size:.64rem;font-weight:700;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;display:inline-block;margin-bottom:12px}
+  .sec-hdr .count{margin-left:6px;letter-spacing:0;text-transform:none;color:var(--faint);font-weight:600}
+  .tip{font-size:.78rem;color:var(--faint);margin-top:10px}
+
+  label.lab{display:block;font-size:.66rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+  label.lab .hint{font-weight:400;letter-spacing:0;text-transform:none;color:var(--faint)}
+  input[type=text],input[type=date],textarea,select{font-family:inherit;font-size:.93rem;color:var(--text);background-color:var(--surf2);
+    border:1px solid var(--border);border-radius:9px;padding:9px 11px;width:100%;color-scheme:dark}
+  textarea{min-height:92px;resize:vertical;line-height:1.5}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+  .field{margin-bottom:12px}
+  .field:last-child{margin-bottom:0}
+  .fields-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+
+  .toggle-group{margin-bottom:14px}
+  .toggle-group:last-child{margin-bottom:0}
+  .matter-toggle{display:flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:var(--surf2)}
+  .matter-btn{flex:1 1 0;min-width:0;background:transparent;color:var(--muted);border:none;padding:.55em .6em;font-size:.84rem;
+    font-family:inherit;font-weight:600;cursor:pointer;text-align:center;line-height:1.3;white-space:normal;transition:background .15s,color .15s}
+  .matter-btn:hover:not(.active){color:var(--accent)}
+  .matter-btn.active{background:var(--accent);color:var(--accent-btn-text)}
+  .matter-btn + .matter-btn{border-left:1px solid var(--border)}
+  .hint-line{font-size:.8rem;color:var(--faint);margin:8px 2px 0}
+
+  .chk{display:inline-flex;align-items:flex-start;gap:8px;font-size:.88rem;color:var(--text);cursor:pointer;margin:2px 0 4px}
+  .chk input{width:auto;margin-top:2px}
+
+  .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0;align-items:center}
+  .btn{background:var(--surf2);color:var(--text);border:1px solid var(--border);padding:.5rem .95rem;border-radius:8px;
+    font-size:.82rem;font-family:inherit;font-weight:600;cursor:pointer}
+  .btn:hover:not(:disabled){background:var(--surf3)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.pri{background:var(--accent);color:var(--accent-btn-text);border:0;font-weight:700}
+  .btn.pri:hover:not(:disabled){background:var(--accent-hover)}
+  .btn.mini{padding:4px 9px;font-size:.9rem;line-height:1}
+
+  /* statement paragraphs */
+  .para-row{border:1px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:10px;background:var(--surf2)}
+  .para-head{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .para-head .p-heading{flex:1}
+  .para-tools{display:flex;gap:5px;flex:0 0 auto}
+
+  details.helper{background:var(--surf2);border:1px solid var(--border);border-radius:10px;padding:0 12px;margin:0 0 14px}
+  details.helper summary{cursor:pointer;padding:11px 2px;font-size:.84rem;font-weight:600;color:var(--accent-hover);list-style:none}
+  details.helper summary::-webkit-details-marker{display:none}
+  details.helper summary::before{content:"\25B8  ";color:var(--faint)}
+  details.helper[open] summary::before{content:"\25BE  "}
+  details.helper .help-body{padding:4px 2px 12px;font-size:.86rem;color:var(--muted);line-height:1.55}
+  details.helper .help-body p{margin:.5rem 0}
+
+  .reminders{margin:0;padding-left:18px;font-size:.88rem;color:var(--text);line-height:1.5}
+  .reminders li{margin:7px 0}
+
+  .hidden{display:none}
+  .formal-only,.plain-only,.witness-only{display:none}
+  body[data-mode="formal"] .formal-only{display:block}
+  body[data-mode="plain"] .plain-only{display:block}
+  body[data-person="witness"] .witness-only{display:block}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(8px);background:#1a2230;color:#fff;
+    padding:11px 18px;border-radius:10px;font-size:.88rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;max-width:90vw}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  .toast.err{background:#7a1620}
+
+  footer{max-width:820px;margin:0 auto;padding:8px 16px 0;color:var(--muted);font-size:.8rem;text-align:center}
+</style>
+</head>
+<body data-mode="plain" data-person="self">
+
+<!-- ===================== TOP BANNER ===================== -->
+<header class="topbar">
+  <div class="brand"><img class="logo" src="/icons/icon.svg" alt=""> Witness Statement</div>
+  <div class="tb-actions">
+    <a class="hbtn" href="https://bundle.immigration.fyi" target="_blank" rel="noopener" title="Build a full appeal bundle">&#128230; Bundle</a>
+    <a class="hbtn" href="https://links.immigration.fyi" target="_blank" rel="noopener" title="Useful resources for unrepresented appellants">&#128218; Resources</a>
+    <button class="hbtn" id="translateBtn" title="Translate this page with Kagi Translate">&#127760; Translate</button>
+    <div class="dropdown" id="donateDrop">
+      <button class="hbtn" id="donateBtn" aria-haspopup="true" aria-expanded="false">&#10084;&#65039; Donate &#9662;</button>
+      <div class="dropdown-menu" role="menu">
+        <a href="https://www.justgiving.com/asylumlink/Donate" target="_blank" rel="noopener">Asylum Link Merseyside</a>
+        <a href="https://gmiau.org/donate/" target="_blank" rel="noopener">GMIAU</a>
+        <a href="https://lawrs.org.uk/donate/" target="_blank" rel="noopener">LAWRS</a>
+        <a href="https://righttoremain.org.uk/donate/" target="_blank" rel="noopener">Right to Remain</a>
+        <a href="https://www.safety4sisters.org/donate" target="_blank" rel="noopener">Safety4Sisters</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ===================== INTRO ===================== -->
+  <section class="intro">
+    <h1>Witness statement</h1>
+    <p>Write a witness statement for a UK immigration or asylum matter, then save it as a PDF to put in your appeal bundle. Use <strong>Plain</strong> mode for simple prompts, or <strong>Formal</strong> mode for the tribunal layout with a court heading and the full statement of truth.</p>
+    <span class="privacy">&#128274; Private. Everything you write stays in your browser. Nothing is uploaded.</span>
+  </section>
+
+  <!-- ===================== MODE + PERSON ===================== -->
+  <section class="card">
+    <div class="toggle-group">
+      <label class="lab">Mode</label>
+      <div class="matter-toggle" id="mode">
+        <button type="button" class="matter-btn active" data-val="plain">Plain</button>
+        <button type="button" class="matter-btn" data-val="formal">Formal (tribunal)</button>
+      </div>
+      <p class="hint-line" id="modeHint"></p>
+    </div>
+    <div class="toggle-group">
+      <label class="lab">This statement is</label>
+      <div class="matter-toggle" id="person">
+        <button type="button" class="matter-btn active" data-val="self">My own statement</button>
+        <button type="button" class="matter-btn" data-val="witness">About someone else's case</button>
+      </div>
+      <p class="hint-line" id="personHint"></p>
+    </div>
+  </section>
+
+  <!-- ===================== WHO YOU ARE ===================== -->
+  <section class="card">
+    <div class="sec-hdr">Who you are</div>
+    <div class="field">
+      <label class="lab">Full name</label>
+      <input id="fullName" type="text" placeholder="e.g. David Pountney">
+    </div>
+    <div class="field">
+      <label class="lab">Address</label>
+      <textarea id="address" rows="3" placeholder="Where you live (one line per line)."></textarea>
+    </div>
+    <div class="fields-2">
+      <div class="field">
+        <label class="lab">Occupation <span class="hint">(or "none")</span></label>
+        <input id="occupation" type="text" placeholder="e.g. Chef">
+      </div>
+      <div class="field">
+        <label class="lab">Date of birth <span class="hint">(optional)</span></label>
+        <input id="dob" type="text" placeholder="e.g. 8 November 1980">
+      </div>
+    </div>
+    <div class="witness-only">
+      <div class="field">
+        <label class="lab">Your relationship to the person</label>
+        <input id="relationship" type="text" placeholder="e.g. a friend of the appellant / the appellant's partner">
+      </div>
+      <div class="field">
+        <label class="lab">How you know them</label>
+        <textarea id="howKnow" rows="3" placeholder="How long you have known them, how you met, and how often you are in contact."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WHAT IT IS FOR ===================== -->
+  <section class="card">
+    <div class="sec-hdr">What this statement is for</div>
+    <div class="field">
+      <label class="lab">This statement supports</label>
+      <select id="purpose">
+        <option value="application">A Home Office application</option>
+        <option value="ftt">An appeal to the First-tier Tribunal</option>
+        <option value="ut">An appeal to the Upper Tribunal</option>
+        <option value="fresh">A fresh claim</option>
+        <option value="family">A family and private life application</option>
+        <option value="other">Another matter</option>
+      </select>
+    </div>
+    <div class="field witness-only">
+      <label class="lab">Name of the person whose case it is</label>
+      <input id="appellantName" type="text" placeholder="e.g. David Pountney">
+    </div>
+    <div class="fields-2">
+      <div class="field">
+        <label class="lab">Case or appeal reference <span class="hint">(optional)</span></label>
+        <input id="caseRef" type="text" placeholder="e.g. HU/01234/2026">
+      </div>
+      <div class="field">
+        <label class="lab">Matter reference <span class="hint">(other side's ref, optional)</span></label>
+        <input id="matterRef" type="text" placeholder="e.g. a Home Office reference">
+      </div>
+    </div>
+    <div class="field formal-only">
+      <label class="lab">How this statement was prepared</label>
+      <select id="prepMethod">
+        <option value="face-to-face">Face-to-face</option>
+        <option value="by telephone">By telephone</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- ===================== YOUR STATEMENT ===================== -->
+  <section class="card">
+    <div class="sec-hdr">Your statement</div>
+
+    <div class="field formal-only">
+      <label class="lab">Statement type <span class="hint">(loads standard sections you can edit)</span></label>
+      <select id="statementType">
+        <option value="general">General (write your own sections)</option>
+        <option value="protection">Protection / asylum</option>
+        <option value="article-8">Human rights (private &amp; family life, Article 8)</option>
+        <option value="family-reunion">Family reunion (sponsor)</option>
+        <option value="medical">Medical / Article 3</option>
+      </select>
+      <div class="row-btns"><button class="btn" id="loadSections" type="button">Load standard sections</button></div>
+    </div>
+
+    <details class="helper">
+      <summary>How to write each part</summary>
+      <div class="help-body">
+        <p>Write in your own words, in the order things happened. You do not need perfect English; the important thing is that it is clear and truthful.</p>
+        <p><strong>For each important event, try to cover:</strong> when it happened (a date, even if approximate), where it happened, who was involved, what happened, and what happened next.</p>
+        <p><strong>Show how sure you are:</strong> use "I saw..." or "I experienced..." for things you witnessed yourself; "I was told that..." for things you heard from someone else; and "I am not sure, but I think... because..." when you are estimating.</p>
+        <p>Give each part a short heading if it helps (for example "Background", "What happened", "After I arrived").</p>
+      </div>
+    </details>
+
+    <details class="helper formal-only">
+      <summary>Points the other side may ask about</summary>
+      <div class="help-body">
+        <p>If any of these apply, it can help to deal with them in your own words rather than leaving them for the hearing:</p>
+        <p>why you left when you did, and any delay before leaving; whether you could have moved somewhere else in your country; why you are still at risk; who you fear and whether you went to the authorities; and which family members remain in the country and whether they are safe.</p>
+      </div>
+    </details>
+
+    <div id="paraList"></div>
+    <div class="row-btns">
+      <button class="btn" id="addPara">+ Add a paragraph</button>
+    </div>
+  </section>
+
+  <!-- ===================== SUMMARY ===================== -->
+  <section class="card">
+    <div class="sec-hdr">The most important thing</div>
+    <div class="field">
+      <label class="lab">In a few sentences <span class="hint">(what you most want the decision-maker to understand)</span></label>
+      <textarea id="summary" rows="3" placeholder="The most important thing I need you to understand is...  This matters because...  I cannot return to ... because..."></textarea>
+    </div>
+  </section>
+
+  <!-- ===================== STATEMENT OF TRUTH ===================== -->
+  <section class="card">
+    <div class="sec-hdr">Statement of truth</div>
+    <label class="chk"><input type="checkbox" id="fullTruth"> Use the full Practice Direction wording (recommended for tribunal statements). When off, a short plain version is used.</label>
+    <p class="tip">A signature, your name, and the date are added at the end for you to sign by hand after printing.</p>
+  </section>
+
+  <!-- ===================== INTERPRETER ===================== -->
+  <section class="card">
+    <div class="sec-hdr">Interpreter's declaration</div>
+    <label class="chk"><input type="checkbox" id="incInterpreter"> Add an interpreter's declaration (if this statement was read back to you in another language).</label>
+    <div id="interpreterFields" class="hidden" style="margin-top:10px">
+      <div class="fields-2">
+        <div class="field">
+          <label class="lab">Language</label>
+          <input id="interpreterLang" type="text" placeholder="e.g. Arabic">
+        </div>
+        <div class="field">
+          <label class="lab">Interpreter's name <span class="hint">(optional)</span></label>
+          <input id="interpreterName" type="text" placeholder="Interpreter's full name">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== REMINDERS ===================== -->
+  <section class="card">
+    <div class="sec-hdr">Before you send it</div>
+    <ul class="reminders">
+      <li>Check your statement against your screening or asylum interview record and any documents you have already given, so the main facts line up.</li>
+      <li>Be clear about what you saw or did yourself, and when you are repeating what someone else told you.</li>
+      <li>Stick to what you know. Do not exaggerate. If you are not sure about a date or detail, say so.</li>
+      <li>If something differs from an earlier account because of stress, trauma, or translation, explain why rather than leaving a gap.</li>
+      <li>If you do not have a representative, think carefully before sending evidence to the Home Office. Sometimes evidence can weaken a case. This tool is a drafting aid, not legal advice.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== ACTIONS ===================== -->
+  <section class="card">
+    <div class="row-btns">
+      <button class="btn pri" id="exportBtn">Export witness statement PDF</button>
+      <button class="btn" id="saveBtn">Save draft (.json)</button>
+      <button class="btn" id="loadBtn">Load draft</button>
+      <button class="btn" id="exampleBtn">Load example</button>
+      <button class="btn" id="clearBtn">Clear</button>
+    </div>
+    <input id="fileInput" type="file" accept="application/json,.json" class="hidden">
+    <p class="tip">Save a draft to come back to a long statement later. The draft and the PDF are created on your device and are never uploaded.</p>
+  </section>
+
+  <footer>
+    This tool helps you write a witness statement; it is not legal advice.
+    Built by <a href="https://gmiau.org" target="_blank" rel="noopener">GMIAU</a>.
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* ============================================================
+   Witness Statement builder, statement.immigration.fyi
+   Entirely client-side: what you type is held in the page and
+   printed into a PDF (or a JSON draft you choose to save). It is
+   never uploaded or cached.
+   ============================================================ */
+"use strict";
+
+const $ = id => document.getElementById(id);
+const val = id => { const e = $(id); return e ? (e.value || "") : ""; };
+const set = (id, v) => { const e = $(id); if (e) e.value = (v == null ? "" : v); };
+let _toastT = null;
+function toast(msg, isErr){
+  const t = $('toast'); t.textContent = msg; t.classList.toggle('err', !!isErr); t.classList.add('show');
+  clearTimeout(_toastT); _toastT = setTimeout(() => t.classList.remove('show'), 3400);
+}
+
+/* ── prescribed wording (verbatim, FtT-IAC Practice Direction) ───────────── */
+const TRUTH_FULL = "I believe that the facts stated in this witness statement are true. I understand that proceedings for contempt of court may be brought against anyone who makes, or causes to be made, a false statement in a document verified by a statement of truth without an honest belief in its truth.";
+const TRUTH_PLAIN = "I believe that the facts stated in this witness statement are true.";
+const INTERP_WITNESS = "This statement has been read to me in [LANGUAGE], a language I understand, by [NAME OF INTERPRETER].";
+const INTERP_DECL = "I, [NAME OF INTERPRETER], read this statement to [NAME OF WITNESS] faithfully interpreting it into [LANGUAGE].";
+
+const PURPOSE = {
+  application: { forum: null,  support: "application" },
+  ftt:         { forum: "ftt", support: "appeal" },
+  ut:          { forum: "ut",  support: "appeal" },
+  fresh:       { forum: null,  support: "fresh claim" },
+  family:      { forum: null,  support: "application" },
+  other:       { forum: null,  support: "matter" },
+};
+
+/* Standard Heading-2 sections by statement type (matches the cms `statement`
+   command). [heading, prompt] pairs; client = first-person appellant voice,
+   witness = corroboration voice; family reunion is self-narrative (one set). */
+const STATEMENT_SECTIONS = {
+  protection: {
+    client: [
+      ["Background and identity", "[Who I am, where I am from, my family, and where I lived.]"],
+      ["What happened to me", "[The events that made me leave, in the order they happened: when, where, who was involved, what happened, and what happened next.]"],
+      ["My journey to the United Kingdom", "[How and when I travelled, and why I came here.]"],
+      ["My life in the United Kingdom", "[What I have done since arriving and my circumstances now.]"],
+      ["Why I cannot return", "[What I fear would happen to me if I had to return, and why.]"],
+    ],
+    witness: [
+      ["How I know the appellant", "[How long I have known them, how we met, and how often we are in contact.]"],
+      ["What the appellant has told me", "[What they have told me about their experiences. Make clear this is what I was told.]"],
+      ["What I have witnessed myself", "[Anything I have seen or experienced directly.]"],
+      ["Why I believe the appellant is at risk on return", "[The basis for my belief, grounded in what I know.]"],
+    ],
+  },
+  "article-8": {
+    client: [
+      ["My background", "[Who I am, my immigration history, and how long I have been in the UK.]"],
+      ["My family life in the United Kingdom", "[My partner, children or other family here, our relationships and our daily life together.]"],
+      ["My private life in the United Kingdom", "[My ties here: friends, community, work, study and health.]"],
+      ["The impact of removal on me and my family", "[What would happen to me and to each member of my family if I had to leave.]"],
+      ["Why our family life cannot continue outside the UK", "[Why my family cannot reasonably be expected to live in my country.]"],
+    ],
+    witness: [
+      ["How I know the appellant", "[How long I have known them, how we met, and how often we are in contact.]"],
+      ["The appellant's family life in the United Kingdom", "[What I have seen of their relationships and family life.]"],
+      ["The appellant's private life and community ties", "[What I have seen of their ties here.]"],
+      ["The impact removal would have", "[What I believe removal would do to them and their family, from what I have observed.]"],
+    ],
+  },
+  "family-reunion": {
+    client: [
+      ["My family", "[Who is in my family and who I am seeking to be reunited with: names, relationships, dates of birth.]"],
+      ["Why I left my home country", "[The circumstances of my departure.]"],
+      ["How I came to the UK and my protection status", "[How I travelled to the UK; the date I was recognised as a refugee or granted protection.]"],
+      ["Contact with my family", "[When and how I lost contact; when and how it was re-established; how we stay in touch now.]"],
+      ["Support", "[How I will accommodate and support my family in the UK.]"],
+      ["Request", "I ask that my family is now allowed to join me in the UK."],
+    ],
+  },
+  medical: {
+    client: [
+      ["My background", "[Who I am and my immigration history.]"],
+      ["My medical condition", "[My diagnosis, history, and current state of health.]"],
+      ["The treatment I receive in the United Kingdom", "[The care, medication and support I currently receive.]"],
+      ["Treatment available in my country", "[What treatment is, or is not, available to me if I return.]"],
+      ["The impact of return on my health", "[What I fear would happen to my health if I had to return.]"],
+    ],
+    witness: [
+      ["How I know the appellant", "[How long I have known them and in what capacity.]"],
+      ["What I have observed of the appellant's health", "[What I have seen of their condition.]"],
+      ["The care and support I provide", "[Any care or support I give them.]"],
+      ["The impact of return on the appellant's health", "[What I believe return would do, from what I have observed.]"],
+    ],
+  },
+};
+function loadSections(){
+  const t = val('statementType');
+  const sets = STATEMENT_SECTIONS[t];
+  if (!sets) { toast('Pick a statement type first.', true); return; }
+  const rows = sets[bodyPerson()] || sets.client;
+  if (getParas().length && !confirm('Replace your current paragraphs with the standard sections for this statement type?')) return;
+  setParas(rows.map(([h, p]) => ({ heading: h, text: p })));
+  toast('Loaded standard sections. Edit each one in your own words.');
+}
+
+/* ── mode / person ───────────────────────────────────────────────────────── */
+const bodyMode   = () => document.body.dataset.mode || "plain";
+const bodyPerson = () => document.body.dataset.person || "self";
+function mark(sel, v){ document.querySelectorAll(sel + " .matter-btn").forEach(b => b.classList.toggle('active', b.dataset.val === v)); }
+function setMode(m){
+  document.body.dataset.mode = m; mark('#mode', m);
+  $('modeHint').textContent = m === 'plain'
+    ? 'Plain: simple prompts and a clean layout. Good if you are writing it yourself.'
+    : 'Formal: the tribunal layout, with a court heading, the required opening paragraph, and the full statement of truth.';
+}
+function setPerson(p){
+  document.body.dataset.person = p; mark('#person', p);
+  $('personHint').textContent = p === 'self'
+    ? 'You are writing your own statement, in the first person ("I ...").'
+    : 'You are writing in support of someone else, as a witness. Name the person whose case it is below.';
+}
+
+/* ── paragraph builder ───────────────────────────────────────────────────── */
+function addPara(heading, text){
+  const row = document.createElement('div'); row.className = 'para-row';
+  row.innerHTML =
+    '<div class="para-head">' +
+      '<input type="text" class="p-heading" placeholder="Heading (optional), e.g. Background">' +
+      '<div class="para-tools">' +
+        '<button type="button" class="btn mini p-up" title="Move up">&#8593;</button>' +
+        '<button type="button" class="btn mini p-down" title="Move down">&#8595;</button>' +
+        '<button type="button" class="btn mini p-del" title="Remove">&#10005;</button>' +
+      '</div>' +
+    '</div>' +
+    '<textarea class="p-text" rows="4" placeholder="Write this part of your statement in your own words."></textarea>';
+  row.querySelector('.p-heading').value = heading || '';
+  row.querySelector('.p-text').value = text || '';
+  row.querySelector('.p-up').onclick   = () => { const prev = row.previousElementSibling; if (prev) row.parentNode.insertBefore(row, prev); };
+  row.querySelector('.p-down').onclick = () => { const next = row.nextElementSibling; if (next) row.parentNode.insertBefore(next, row); };
+  row.querySelector('.p-del').onclick  = () => { row.remove(); if (!$('paraList').children.length) addPara(); };
+  $('paraList').appendChild(row);
+  return row;
+}
+function getParas(){
+  return [...$('paraList').children].map(r => ({
+    heading: r.querySelector('.p-heading').value.trim(),
+    text:    r.querySelector('.p-text').value.trim(),
+  })).filter(p => p.heading || p.text);
+}
+function setParas(arr){
+  $('paraList').innerHTML = '';
+  const list = (arr && arr.length) ? arr : [{ heading: '', text: '' }];
+  list.forEach(p => addPara(p.heading, p.text));
+}
+
+function applyInterpreter(){ $('interpreterFields').classList.toggle('hidden', !$('incInterpreter').checked); }
+
+/* ── helpers ─────────────────────────────────────────────────────────────── */
+function addressOneLine(a){ return (a || "").split(/\r?\n+/).map(s => s.trim()).filter(Boolean).join(", "); }
+function slug(s){ return (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "witness-statement"; }
+function supportClause(person, P, appellant){
+  const base = P.support;
+  if (person === 'self') return base === 'matter' ? 'this matter' : 'my ' + base;
+  if (base === 'matter') return 'this matter';
+  return (appellant || '[the appellant]') + "'s " + base;
+}
+
+/* ── save / load / example / clear ───────────────────────────────────────── */
+function collect(){
+  return {
+    schema: 'ifyi-statement-1',
+    mode: bodyMode(), person: bodyPerson(),
+    fullName: val('fullName'), address: val('address'), occupation: val('occupation'), dob: val('dob'),
+    relationship: val('relationship'), howKnow: val('howKnow'),
+    purpose: val('purpose'), appellantName: val('appellantName'),
+    caseRef: val('caseRef'), matterRef: val('matterRef'), prepMethod: val('prepMethod'),
+    statementType: val('statementType'),
+    paragraphs: getParas(),
+    summary: val('summary'),
+    fullTruth: $('fullTruth').checked,
+    incInterpreter: $('incInterpreter').checked, interpreterLang: val('interpreterLang'), interpreterName: val('interpreterName'),
+    signDate: val('signDate'),
+  };
+}
+function apply(d){
+  d = d || {};
+  setMode(d.mode || 'plain'); setPerson(d.person || 'self');
+  set('fullName', d.fullName); set('address', d.address); set('occupation', d.occupation); set('dob', d.dob);
+  set('relationship', d.relationship); set('howKnow', d.howKnow);
+  set('purpose', d.purpose || 'application'); set('appellantName', d.appellantName);
+  set('caseRef', d.caseRef); set('matterRef', d.matterRef);
+  set('prepMethod', d.prepMethod || 'face-to-face');
+  set('statementType', d.statementType || 'general');
+  setParas(d.paragraphs);
+  set('summary', d.summary);
+  $('fullTruth').checked = (d.fullTruth != null) ? !!d.fullTruth : ((d.mode || 'plain') === 'formal');
+  $('incInterpreter').checked = !!d.incInterpreter;
+  set('interpreterLang', d.interpreterLang); set('interpreterName', d.interpreterName);
+  applyInterpreter();
+  set('signDate', d.signDate);
+}
+const BLANK = { schema: 'ifyi-statement-1', mode: 'plain', person: 'self', purpose: 'application',
+  prepMethod: 'face-to-face', paragraphs: [{ heading: '', text: '' }], fullTruth: false, incInterpreter: false };
+
+const EXAMPLE = {
+  schema: 'ifyi-statement-1', mode: 'formal', person: 'self',
+  fullName: 'David Pountney',
+  address: '10 Example Street\nManchester\nM1 1AA',
+  occupation: 'Chef',
+  dob: '',
+  purpose: 'ftt',
+  caseRef: 'HU/01234/2026',
+  prepMethod: 'face-to-face',
+  paragraphs: [
+    { heading: 'Background', text: 'I am a national of [country]. I came to the United Kingdom on 3 March 2015 and I have lived here ever since. I live with my partner and our two children, who are British citizens.' },
+    { heading: 'My life in the United Kingdom', text: 'I have worked as a chef at the same restaurant since 2017. Both of my children were born in the United Kingdom and go to the local primary school. I take them to school each morning and look after them in the evenings while my partner works night shifts.' },
+    { heading: 'Why I cannot return', text: 'I no longer have any close family in my home country. My partner and children cannot come with me: the children are settled in school here, and my partner cares for her elderly mother in Manchester. If I had to leave, our family would be separated.' },
+  ],
+  summary: 'The most important thing I need the Tribunal to understand is that my partner and our two British children depend on me from day to day, and that we cannot continue our family life together if I am removed.',
+  fullTruth: true, incInterpreter: false,
+};
+
+/* ── PDF ─────────────────────────────────────────────────────────────────── */
+function buildPDF(){
+  const jspdf = window.jspdf;
+  if (!jspdf || !jspdf.jsPDF) { toast('The PDF library is still loading. Try again in a moment.', true); return; }
+  const fullName = val('fullName').trim();
+  if (!fullName) { toast('Please enter your full name first.', true); $('fullName').focus(); return; }
+  const paras = getParas();
+  const summary = val('summary').trim();
+  if (!paras.length && !summary) { toast('Write at least one paragraph, or the summary, first.', true); return; }
+
+  const mode = bodyMode(), person = bodyPerson();
+  const P = PURPOSE[val('purpose')] || PURPOSE.other;
+  const { jsPDF } = jspdf;
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  const PW = 210, PH = 297, ML = 25, MR = 25, MT = 24, MB = 22, CW = PW - ML - MR;
+  let y = MT, n = 0;
+  const BODY = 12;
+  const lh = pt => pt * 0.3528 * 1.5;   // 1.5 line spacing, in mm
+
+  // jsPDF's standard Helvetica only covers Latin-1; map anything outside it.
+  function pdfSafe(s){
+    return String(s)
+      .replace(/[−–—]/g, '-').replace(/[•·]/g, '-')
+      .replace(/[‘’ʻʼ′]/g, "'").replace(/[“”]/g, '"')
+      .replace(/…/g, '...')
+      .normalize('NFKD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^\x00-\xFF]/g, '?');
+  }
+  const ensure = sp => { if (y + sp > PH - MB) { pdf.addPage(); y = MT; } };
+  // Masthead helpers (port of GmiauAppealHeader.draw, DRAFTING-SPEC.md §1.10).
+  // Court title left-aligned bold; party names centred bold uppercase; party
+  // labels right-aligned; document title centred bold between two 0.5pt rules.
+  const ldm = BODY * 1.2 * 0.3528;   // masthead line height (1.2 spacing), in mm
+  function mText(s, align, bold){
+    s = pdfSafe(s); pdf.setFont('helvetica', bold ? 'bold' : 'normal'); pdf.setFontSize(BODY);
+    ensure(ldm);
+    const x = (align === 'right') ? (PW - MR) : (align === 'center') ? (PW / 2) : ML;
+    pdf.text(s, x, y, (align === 'left') ? undefined : { align });
+  }
+  function mRule(){ pdf.setDrawColor(0); pdf.setLineWidth(0.18); ensure(0.5); pdf.line(ML, y, PW - MR, y); }
+  function mTitle(s){   // centred, ~7mm inset each side, wraps to a second line if long
+    s = pdfSafe(s); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(BODY);
+    const lines = pdf.splitTextToSize(s, CW - 14);
+    lines.forEach((ln, i) => { if (i) y += ldm; ensure(ldm); pdf.text(ln, PW / 2, y, { align: 'center' }); });
+  }
+  function subhead(t){
+    t = pdfSafe(t); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(BODY);
+    const ls = pdf.splitTextToSize(t, CW), L = lh(BODY); ensure(L * ls.length + 3); y += 2.5;
+    ls.forEach(ln => { pdf.text(ln, ML, y); y += L; }); y += 0.5;
+  }
+  function para(t, indent){
+    t = pdfSafe(t); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(BODY);
+    const x = ML + (indent || 0), ls = pdf.splitTextToSize(t, CW - (indent || 0)), L = lh(BODY);
+    ls.forEach(ln => { ensure(L); pdf.text(ln, x, y); y += L; }); y += 2;
+  }
+  function numbered(t){
+    n++; const num = n + '.'; const hang = 9;
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(BODY);
+    const ls = pdf.splitTextToSize(pdfSafe(t), CW - hang), L = lh(BODY);
+    ls.forEach((ln, i) => { ensure(L); if (i === 0) pdf.text(num, ML, y); pdf.text(ln, ML + hang, y); y += L; });
+    y += 2;
+  }
+  function sig(label, value){
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(BODY);
+    const L = lh(BODY); ensure(L); pdf.text(pdfSafe(label + ':   ' + (value || '')), ML, y); y += L;
+  }
+
+  const today = new Date().toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+  const useDate = val('signDate').trim() || today;
+  const partyAppellant = (person === 'self') ? fullName : (val('appellantName').trim() || '[Appellant]');
+  const support = supportClause(person, P, partyAppellant);
+  const addr = addressOneLine(val('address'));
+  const occ = val('occupation').trim();
+  const dob = val('dob').trim();
+  const rel = val('relationship').trim();
+  const forum = (mode === 'formal') ? P.forum : null;
+
+  // Heading block (formal mode), per DRAFTING-SPEC.md §1.10.
+  // Appeal masthead when there is a court reference (FtT/UT); otherwise the
+  // application masthead (right-aligned reference rows). Plain mode gets a
+  // simple title + name line instead.
+  if (mode === 'formal') {
+    const docTitle = 'WITNESS STATEMENT OF ' + fullName.toUpperCase();
+    if (forum) {
+      const titles = forum === 'ut'
+        ? ['IN THE UPPER TRIBUNAL', 'IMMIGRATION AND ASYLUM CHAMBER']
+        : ['IN THE FIRST-TIER TRIBUNAL', 'IMMIGRATION AND ASYLUM CHAMBER'];
+      mText(('HMCTS Ref: ' + val('caseRef').trim()).trim(), 'right'); y += ldm * 1.4;
+      mText(titles[0], 'left', true); y += ldm;
+      mText(titles[1], 'left', true); y += ldm;
+      mText('Between:', 'left'); y += ldm * 2.5;
+      mText(partyAppellant.toUpperCase(), 'center', true); y += ldm;
+      mText('Appellant', 'right'); y += ldm * 1.6;
+      mText('AND', 'center'); y += ldm * 2.6;
+      mText('THE SECRETARY OF STATE FOR THE HOME DEPARTMENT', 'center', true); y += ldm;
+      mText('Respondent', 'right'); y += ldm * 1.8;
+    } else {
+      if (val('caseRef').trim())   { mText('Application Reference: ' + val('caseRef').trim(), 'left'); y += ldm; }
+      if (val('matterRef').trim()) { mText('Home Office reference: ' + val('matterRef').trim(), 'left'); y += ldm; }
+      mText('Applicant: ' + partyAppellant, 'left'); y += ldm * 1.4;
+    }
+    mRule(); y += ldm * 1.4;
+    mTitle(docTitle); y += ldm * 0.9;
+    mRule(); y += ldm * 1.8;
+  } else {
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(15); ensure(lh(15)); pdf.text('Witness statement', ML, y); y += lh(15) + 1;
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(BODY); pdf.text(pdfSafe('Name: ' + fullName), ML, y); y += lh(BODY) + 2;
+  }
+
+  // Opening (Formal): an UNNUMBERED lead-in (name / address / what it supports,
+  // no occupation), then "This statement was prepared ..." as numbered paragraph 1.
+  if (mode === 'formal') {
+    let lead = 'I, ' + fullName + ', of ' + (addr || '[address]') +
+               ', make this statement in support of ' + support + '.';
+    if (person === 'witness' && rel) lead += ' I am ' + rel + '.';
+    para(lead);
+    let prep = val('prepMethod') || 'face-to-face';
+    if ($('incInterpreter').checked) prep += ', through an interpreter';
+    numbered('This statement was prepared ' + prep + ' on ' + useDate + '.');
+  } else {
+    const parts = ['My name is ' + fullName + '.'];
+    if (addr) parts.push('I live at ' + addr + '.');
+    if (dob) parts.push('I was born on ' + dob + '.');
+    if (person === 'self') {
+      if (occ) parts.push('I work as ' + occ + '.');
+    } else {
+      parts.push('I am ' + (rel || 'a supporting witness') + '.');
+      parts.push('I am writing this statement to support ' + support + '.');
+    }
+    numbered(parts.join(' '));
+  }
+
+  // Witness: how I know the person
+  if (person === 'witness' && val('howKnow').trim()) {
+    subhead('How I know ' + partyAppellant);
+    numbered(val('howKnow').trim());
+  }
+
+  // Body paragraphs
+  paras.forEach(p => { if (p.heading) subhead(p.heading); if (p.text) numbered(p.text); });
+
+  // Summary
+  if (summary) { subhead(mode === 'formal' ? 'Summary' : 'The most important thing'); numbered(summary); }
+
+  // Statement of truth (the maker's own attestation, signed once). When the
+  // statement was interpreted, the read-back confirmation is part of the
+  // maker's statement of truth (they confirm it having had it read back in
+  // their language), so it sits here, above the maker's signature, NOT under
+  // the interpreter's declaration.
+  const interp = $('incInterpreter').checked;
+  const lang  = val('interpreterLang').trim() || '[language]';
+  const iname = val('interpreterName').trim();
+  y += 4; subhead('Statement of truth');
+  if (interp) para(INTERP_WITNESS.replace('[LANGUAGE]', lang).replace('[NAME OF INTERPRETER]', iname || '[interpreter name]'));
+  para($('fullTruth').checked ? TRUTH_FULL : TRUTH_PLAIN);
+  y += 2;
+  sig('Signed', '____________________________');
+  sig('Name', fullName);
+  sig('Date', val('signDate').trim());
+
+  // Interpreter's declaration (the interpreter's own certification, signed by
+  // the interpreter only).
+  if (interp) {
+    y += 4; subhead("Interpreter's declaration");
+    para(INTERP_DECL.replace('[NAME OF INTERPRETER]', iname || '[interpreter name]')
+                    .replace('[NAME OF WITNESS]', fullName)
+                    .replace('[LANGUAGE]', lang));
+    sig('Signed', '____________________________');
+    sig('Name', iname);
+    sig('Date', val('signDate').trim());
+  }
+
+  // Footer: identifier + page numbers on every page
+  const footId = fullName + (val('caseRef').trim() ? ', ' + val('caseRef').trim() : '');
+  const pages = pdf.internal.getNumberOfPages();
+  for (let p = 1; p <= pages; p++) {
+    pdf.setPage(p); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.setTextColor(120);
+    pdf.text(pdfSafe(footId), ML, PH - 12);
+    pdf.text('Page ' + p + ' of ' + pages, PW - MR, PH - 12, { align: 'right' });
+    pdf.setTextColor(0);
+  }
+  pdf.save(slug(fullName) + '-witness-statement.pdf');
+  toast('Witness statement PDF saved.');
+}
+
+/* ── wiring ──────────────────────────────────────────────────────────────── */
+document.querySelectorAll('#mode .matter-btn').forEach(b => b.addEventListener('click', () => {
+  setMode(b.dataset.val); $('fullTruth').checked = (b.dataset.val === 'formal');
+}));
+document.querySelectorAll('#person .matter-btn').forEach(b => b.addEventListener('click', () => setPerson(b.dataset.val)));
+$('incInterpreter').addEventListener('change', applyInterpreter);
+$('addPara').addEventListener('click', () => { const r = addPara('', ''); r.querySelector('.p-heading').focus(); });
+$('loadSections').addEventListener('click', loadSections);
+$('exportBtn').addEventListener('click', buildPDF);
+
+$('saveBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(collect(), null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob); const a = document.createElement('a');
+  a.href = url; a.download = slug(val('fullName')) + '-witness-statement.json'; a.click();
+  URL.revokeObjectURL(url); toast('Draft saved.');
+});
+$('loadBtn').addEventListener('click', () => $('fileInput').click());
+$('fileInput').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (d.schema !== 'ifyi-statement-1') { toast('That does not look like a saved statement.', true); return; }
+      apply(d); toast('Draft loaded.');
+    } catch (err) { toast('Could not read that file.', true); }
+  };
+  r.readAsText(f); e.target.value = '';
+});
+$('exampleBtn').addEventListener('click', () => { apply(EXAMPLE); toast('Loaded the example. Edit it or clear it.'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+$('clearBtn').addEventListener('click', () => { if (!confirm('Clear everything and start again?')) return; apply(BLANK); toast('Cleared.'); });
+
+// Header: Translate + Donate dropdown
+$('translateBtn').addEventListener('click', () => window.open("https://translate.kagi.com/" + location.href, "_blank", "noopener"));
+$('donateBtn').addEventListener('click', e => { e.stopPropagation(); $('donateDrop').classList.toggle('open'); });
+document.addEventListener('click', () => $('donateDrop').classList.remove('open'));
+
+// hidden field for the signing date (kept out of the form; reserved for JSON round-trips)
+(function(){ const i = document.createElement('input'); i.type = 'hidden'; i.id = 'signDate'; document.body.appendChild(i); })();
+
+apply(BLANK);
+
+/* PWA: register the service worker so the tool works offline + is installable */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => { /* offline-only is a no-op */ });
+  });
+}
+</script>
+</body>
+</html>

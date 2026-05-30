@@ -238,10 +238,10 @@
       </div>
     </div>
     <div class="field formal-only">
-      <label class="lab">How this statement was prepared</label>
+      <label class="lab">Prepared by</label>
       <select id="prepMethod">
-        <option value="face-to-face">Face-to-face</option>
-        <option value="by telephone">By telephone</option>
+        <option value="by me">by me</option>
+        <option value="by my lawyer">by my lawyer</option>
       </select>
     </div>
   </section>
@@ -298,8 +298,7 @@
   <!-- ===================== STATEMENT OF TRUTH ===================== -->
   <section class="card">
     <div class="sec-hdr">Statement of truth</div>
-    <label class="chk"><input type="checkbox" id="fullTruth"> Use the full Practice Direction wording (recommended for tribunal statements). When off, a short plain version is used.</label>
-    <p class="tip">A signature, your name, and the date are added at the end for you to sign by hand after printing.</p>
+    <p class="tip">The full tribunal statement of truth (FtT-IAC Practice Direction wording, with the contempt-of-court warning) is always included. A signature, your name, and the date are added at the end for you to sign by hand after printing.</p>
   </section>
 
   <!-- ===================== INTERPRETER ===================== -->
@@ -374,8 +373,7 @@ function toast(msg, isErr){
 
 /* ── prescribed wording (verbatim, FtT-IAC Practice Direction) ───────────── */
 const TRUTH_FULL = "I believe that the facts stated in this witness statement are true. I understand that proceedings for contempt of court may be brought against anyone who makes, or causes to be made, a false statement in a document verified by a statement of truth without an honest belief in its truth.";
-const TRUTH_PLAIN = "I believe that the facts stated in this witness statement are true.";
-const INTERP_WITNESS = "This statement has been read to me in [LANGUAGE], a language I understand, by [NAME OF INTERPRETER].";
+const INTERP_WITNESS ="This statement has been read to me in [LANGUAGE], a language I understand, by [NAME OF INTERPRETER].";
 const INTERP_DECL = "I, [NAME OF INTERPRETER], read this statement to [NAME OF WITNESS] faithfully interpreting it into [LANGUAGE].";
 
 const PURPOSE = {
@@ -531,7 +529,6 @@ function collect(){
     statementType: val('statementType'),
     paragraphs: getParas(),
     summary: val('summary'),
-    fullTruth: $('fullTruth').checked,
     incInterpreter: $('incInterpreter').checked, interpreterLang: val('interpreterLang'), interpreterName: val('interpreterName'),
     signDate: val('signDate'),
   };
@@ -543,18 +540,17 @@ function apply(d){
   set('relationship', d.relationship); set('howKnow', d.howKnow);
   set('purpose', d.purpose || 'application'); set('appellantName', d.appellantName);
   set('caseRef', d.caseRef); set('matterRef', d.matterRef);
-  set('prepMethod', d.prepMethod || 'face-to-face');
+  set('prepMethod', d.prepMethod || 'by me');
   set('statementType', d.statementType || 'general');
   setParas(d.paragraphs);
   set('summary', d.summary);
-  $('fullTruth').checked = (d.fullTruth != null) ? !!d.fullTruth : ((d.mode || 'plain') === 'formal');
   $('incInterpreter').checked = !!d.incInterpreter;
   set('interpreterLang', d.interpreterLang); set('interpreterName', d.interpreterName);
   applyInterpreter();
   set('signDate', d.signDate);
 }
 const BLANK = { schema: 'ifyi-statement-1', mode: 'plain', person: 'self', purpose: 'application',
-  prepMethod: 'face-to-face', paragraphs: [{ heading: '', text: '' }], fullTruth: false, incInterpreter: false };
+  prepMethod: 'by me', paragraphs: [{ heading: '', text: '' }], incInterpreter: false };
 
 const EXAMPLE = {
   schema: 'ifyi-statement-1', mode: 'formal', person: 'self',
@@ -564,14 +560,14 @@ const EXAMPLE = {
   dob: '',
   purpose: 'ftt',
   caseRef: 'HU/01234/2026',
-  prepMethod: 'face-to-face',
+  prepMethod: 'by me',
   paragraphs: [
     { heading: 'Background', text: 'I am a national of [country]. I came to the United Kingdom on 3 March 2015 and I have lived here ever since. I live with my partner and our two children, who are British citizens.' },
     { heading: 'My life in the United Kingdom', text: 'I have worked as a chef at the same restaurant since 2017. Both of my children were born in the United Kingdom and go to the local primary school. I take them to school each morning and look after them in the evenings while my partner works night shifts.' },
     { heading: 'Why I cannot return', text: 'I no longer have any close family in my home country. My partner and children cannot come with me: the children are settled in school here, and my partner cares for her elderly mother in Manchester. If I had to leave, our family would be separated.' },
   ],
   summary: 'The most important thing I need the Tribunal to understand is that my partner and our two British children depend on me from day to day, and that we cannot continue our family life together if I am removed.',
-  fullTruth: true, incInterpreter: false,
+  incInterpreter: false,
 };
 
 /* ── PDF ─────────────────────────────────────────────────────────────────── */
@@ -589,8 +585,10 @@ function buildPDF(){
   const { jsPDF } = jspdf;
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
   const PW = 210, PH = 297, ML = 25, MR = 25, MT = 24, MB = 22, CW = PW - ML - MR;
-  let y = MT, n = 0;
+  let y = MT, n = 0, outlineRoot = null;
   const BODY = 12;
+  const H1 = BODY, H2 = BODY;   // title + section headings at body size, bold (matches cms .docx)
+  const LIST_NUM = 6.35, LIST_TEXT = 12.7;   // numbered-list indents: number at 0.25", text at 0.5" (matches cms .docx)
   const lh = pt => pt * 0.3528 * 1.5;   // 1.5 line spacing, in mm
 
   // jsPDF's standard Helvetica only covers Latin-1; map anything outside it.
@@ -614,14 +612,16 @@ function buildPDF(){
     pdf.text(s, x, y, (align === 'left') ? undefined : { align });
   }
   function mRule(){ pdf.setDrawColor(0); pdf.setLineWidth(0.18); ensure(0.5); pdf.line(ML, y, PW - MR, y); }
-  function mTitle(s){   // centred, ~7mm inset each side, wraps to a second line if long
-    s = pdfSafe(s); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(BODY);
+  function mTitle(s){   // H1: centred, ~7mm inset each side, wraps to a second line if long
+    s = pdfSafe(s); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(H1);
+    const tlh = H1 * 1.2 * 0.3528;
     const lines = pdf.splitTextToSize(s, CW - 14);
-    lines.forEach((ln, i) => { if (i) y += ldm; ensure(ldm); pdf.text(ln, PW / 2, y, { align: 'center' }); });
+    lines.forEach((ln, i) => { if (i) y += tlh; ensure(tlh); pdf.text(ln, PW / 2, y, { align: 'center' }); });
   }
-  function subhead(t){
-    t = pdfSafe(t); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(BODY);
-    const ls = pdf.splitTextToSize(t, CW), L = lh(BODY); ensure(L * ls.length + 3); y += 2.5;
+  function subhead(t){   // H2: statement section headings
+    t = pdfSafe(t); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(H2);
+    const ls = pdf.splitTextToSize(t, CW), L = lh(H2); ensure(L * ls.length + 3); y += 2.5;
+    if (outlineRoot && pdf.outline) pdf.outline.add(outlineRoot, t, { pageNumber: pdf.internal.getNumberOfPages() }); // H2 in document outline
     ls.forEach(ln => { pdf.text(ln, ML, y); y += L; }); y += 0.5;
   }
   function para(t, indent){
@@ -630,10 +630,10 @@ function buildPDF(){
     ls.forEach(ln => { ensure(L); pdf.text(ln, x, y); y += L; }); y += 2;
   }
   function numbered(t){
-    n++; const num = n + '.'; const hang = 9;
+    n++; const num = n + '.';
     pdf.setFont('helvetica', 'normal'); pdf.setFontSize(BODY);
-    const ls = pdf.splitTextToSize(pdfSafe(t), CW - hang), L = lh(BODY);
-    ls.forEach((ln, i) => { ensure(L); if (i === 0) pdf.text(num, ML, y); pdf.text(ln, ML + hang, y); y += L; });
+    const ls = pdf.splitTextToSize(pdfSafe(t), CW - LIST_TEXT), L = lh(BODY);
+    ls.forEach((ln, i) => { ensure(L); if (i === 0) pdf.text(num, ML + LIST_NUM, y); pdf.text(ln, ML + LIST_TEXT, y); y += L; });
     y += 2;
   }
   function sig(label, value){
@@ -675,11 +675,17 @@ function buildPDF(){
       if (val('matterRef').trim()) { mText('Home Office reference: ' + val('matterRef').trim(), 'left'); y += ldm; }
       mText('Applicant: ' + partyAppellant, 'left'); y += ldm * 1.4;
     }
-    mRule(); y += ldm * 1.4;
-    mTitle(docTitle); y += ldm * 0.9;
+    const titleCap = H1 * 0.717 * 0.3528;   // Helvetica cap height (mm), for vertical centring
+    const titlePad = 7;                       // equal padding above/below the title, between the tramlines (mm)
+    mRule();
+    y += titlePad + titleCap;
+    mTitle(docTitle);
+    if (pdf.outline) outlineRoot = pdf.outline.add(null, pdfSafe(docTitle), { pageNumber: pdf.internal.getNumberOfPages() }); // H1 = document outline root
+    y += titlePad;
     mRule(); y += ldm * 1.8;
   } else {
-    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(15); ensure(lh(15)); pdf.text('Witness statement', ML, y); y += lh(15) + 1;
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(H1); ensure(lh(H1)); pdf.text('Witness statement', ML, y); y += lh(H1) + 1;
+    if (pdf.outline) outlineRoot = pdf.outline.add(null, 'Witness statement', { pageNumber: pdf.internal.getNumberOfPages() }); // H1 = document outline root
     pdf.setFont('helvetica', 'normal'); pdf.setFontSize(BODY); pdf.text(pdfSafe('Name: ' + fullName), ML, y); y += lh(BODY) + 2;
   }
 
@@ -690,9 +696,9 @@ function buildPDF(){
                ', make this statement in support of ' + support + '.';
     if (person === 'witness' && rel) lead += ' I am ' + rel + '.';
     para(lead);
-    let prep = val('prepMethod') || 'face-to-face';
-    if ($('incInterpreter').checked) prep += ', through an interpreter';
-    numbered('This statement was prepared ' + prep + ' on ' + useDate + '.');
+    let prepText = val('prepMethod') || 'by me';
+    if ($('incInterpreter').checked) prepText += ', through an interpreter';
+    numbered('This statement was prepared ' + prepText + ' on ' + useDate + '.');
   } else {
     const parts = ['My name is ' + fullName + '.'];
     if (addr) parts.push('I live at ' + addr + '.');
@@ -728,7 +734,7 @@ function buildPDF(){
   const iname = val('interpreterName').trim();
   y += 4; subhead('Statement of truth');
   if (interp) para(INTERP_WITNESS.replace('[LANGUAGE]', lang).replace('[NAME OF INTERPRETER]', iname || '[interpreter name]'));
-  para($('fullTruth').checked ? TRUTH_FULL : TRUTH_PLAIN);
+  para(TRUTH_FULL);
   y += 2;
   sig('Signed', '____________________________');
   sig('Name', fullName);
@@ -761,7 +767,7 @@ function buildPDF(){
 
 /* ── wiring ──────────────────────────────────────────────────────────────── */
 document.querySelectorAll('#mode .matter-btn').forEach(b => b.addEventListener('click', () => {
-  setMode(b.dataset.val); $('fullTruth').checked = (b.dataset.val === 'formal');
+  setMode(b.dataset.val);
 }));
 document.querySelectorAll('#person .matter-btn').forEach(b => b.addEventListener('click', () => setPerson(b.dataset.val)));
 $('incInterpreter').addEventListener('change', applyInterpreter);

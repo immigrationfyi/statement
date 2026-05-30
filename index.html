@@ -336,12 +336,12 @@
     <div class="row-btns">
       <button class="btn pri" id="exportBtn">Export witness statement PDF</button>
       <button class="btn" id="saveBtn">Save draft (.json)</button>
-      <button class="btn" id="loadBtn">Load draft</button>
+      <button class="btn" id="loadBtn">Load draft or PDF</button>
       <button class="btn" id="exampleBtn">Load example</button>
       <button class="btn" id="clearBtn">Clear</button>
     </div>
-    <input id="fileInput" type="file" accept="application/json,.json" class="hidden">
-    <p class="tip">Save a draft to come back to a long statement later. The draft and the PDF are created on your device and are never uploaded.</p>
+    <input id="fileInput" type="file" accept="application/json,.json,application/pdf,.pdf" class="hidden">
+    <p class="tip">Save a draft to come back to a long statement later. You can reopen either a saved <strong>.json</strong> draft or a <strong>PDF you exported here</strong>, and carry on editing. The draft and the PDF are created on your device and are never uploaded.</p>
   </section>
 
   <footer>
@@ -761,6 +761,20 @@ function buildPDF(){
     pdf.text('Page ' + p + ' of ' + pages, PW - MR, PH - 12, { align: 'right' });
     pdf.setTextColor(0);
   }
+  // Embed the editable draft inside the PDF so this same PDF can be re-imported
+  // here later to keep editing. It is base64 JSON (pure ASCII) tucked into the
+  // document metadata, so it survives intact and needs no extra library to read.
+  try {
+    const payload = 'IFYISTMT:' + btoa(unescape(encodeURIComponent(JSON.stringify(collect()))));
+    pdf.setProperties({
+      title: 'Witness statement' + (fullName ? ' of ' + fullName : ''),
+      subject: 'Witness statement',
+      author: fullName,
+      creator: 'statement.immigration.fyi',
+      keywords: payload,
+    });
+  } catch (e) { /* metadata is a nice-to-have; never block the PDF */ }
+
   pdf.save(slug(fullName) + '-witness-statement.pdf');
   toast('Witness statement PDF saved.');
 }
@@ -781,18 +795,36 @@ $('saveBtn').addEventListener('click', () => {
   a.href = url; a.download = slug(val('fullName')) + '-witness-statement.json'; a.click();
   URL.revokeObjectURL(url); toast('Draft saved.');
 });
+function applyDraft(d, src){
+  if (!d || d.schema !== 'ifyi-statement-1') { toast('That does not look like a saved statement.', true); return; }
+  apply(d); toast(src === 'pdf' ? 'Statement imported from PDF.' : 'Draft loaded.');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+// PDFs exported here carry the editable draft as base64 JSON in their metadata
+// (see buildPDF). Recover it by scanning the raw bytes for the marker; no PDF
+// library is needed, and a PDF made elsewhere simply has no marker.
+function importFromPdf(buf){
+  let text = '';
+  try { text = new TextDecoder('latin1').decode(new Uint8Array(buf)); } catch (e) {}
+  const m = text.match(/IFYISTMT:([A-Za-z0-9+/=]+)/);
+  if (!m) { toast('That PDF was not made by this tool, so it has no editable data. Load the .json draft instead, or re-export the statement here.', true); return; }
+  try {
+    const d = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    applyDraft(d, 'pdf');
+  } catch (err) { toast('Could not read the statement data from that PDF.', true); }
+}
 $('loadBtn').addEventListener('click', () => $('fileInput').click());
 $('fileInput').addEventListener('change', (e) => {
   const f = e.target.files[0]; if (!f) return;
+  const isPdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
   const r = new FileReader();
   r.onload = () => {
-    try {
-      const d = JSON.parse(r.result);
-      if (d.schema !== 'ifyi-statement-1') { toast('That does not look like a saved statement.', true); return; }
-      apply(d); toast('Draft loaded.');
-    } catch (err) { toast('Could not read that file.', true); }
+    if (isPdf) { importFromPdf(r.result); return; }
+    try { applyDraft(JSON.parse(r.result)); }
+    catch (err) { toast('Could not read that file.', true); }
   };
-  r.readAsText(f); e.target.value = '';
+  if (isPdf) r.readAsArrayBuffer(f); else r.readAsText(f);
+  e.target.value = '';
 });
 $('exampleBtn').addEventListener('click', () => { apply(EXAMPLE); toast('Loaded the example. Edit it or clear it.'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 $('clearBtn').addEventListener('click', () => { if (!confirm('Clear everything and start again?')) return; apply(BLANK); toast('Cleared.'); });

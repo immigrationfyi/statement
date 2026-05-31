@@ -8,7 +8,7 @@
  *
  * Bump CACHE_VERSION whenever index.html, the manifest, or the icons change.
  */
-const CACHE_VERSION = "statement-v7";
+const CACHE_VERSION = "statement-v8";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -23,10 +23,11 @@ const SHELL_ASSETS = [
   "/icons/apple-touch-icon.png",
 ];
 
-/* jsPDF is needed to *produce* the PDF offline; cached best-effort so a CDN
- * hiccup never blocks install. */
+/* jsPDF (PDF) and JSZip (the Word .docx) are needed to *produce* and re-read
+ * files offline; cached best-effort so a CDN hiccup never blocks install. */
 const LIBS = [
   "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",
 ];
 
 self.addEventListener("install", (event) => {

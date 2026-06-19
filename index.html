@@ -134,7 +134,7 @@
     <a class="hbtn" href="https://evidence.immigration.fyi" target="_blank" rel="noopener" title="Turn the documents, photos and screenshots you mention into numbered exhibits">&#127991;&#65039; Evidence</a>
     <a class="hbtn" href="https://bundle.immigration.fyi" target="_blank" rel="noopener" title="Build a full appeal bundle">&#128230; Bundle</a>
     <a class="hbtn" href="https://links.immigration.fyi" target="_blank" rel="noopener" title="Useful resources for unrepresented appellants">&#128218; Resources</a>
-    <button class="hbtn" id="translateBtn" title="Translate this page with Kagi Translate">&#127760; Translate</button>
+    <button class="hbtn" id="translateBtn" title="Translate this page (Kagi or Google)">&#127760; Translate</button>
     <div class="dropdown" id="donateDrop">
       <button class="hbtn" id="donateBtn" aria-haspopup="true" aria-expanded="false">&#10084;&#65039; Donate &#9662;</button>
       <div class="dropdown-menu" role="menu">
@@ -981,7 +981,7 @@ $('exampleBtn').addEventListener('click', () => { apply(EXAMPLE); toast('Loaded 
 $('clearBtn').addEventListener('click', () => { if (!confirm('Clear everything and start again?')) return; apply(BLANK); toast('Cleared.'); });
 
 // Header: Translate + Donate dropdown
-$('translateBtn').addEventListener('click', () => window.open("https://translate.kagi.com/" + location.href, "_blank", "noopener"));
+(function(){var btn=document.getElementById('translateBtn');if(!btn)return;btn.textContent='🌐 Translate ▾';var u=location.href.replace(/^https?:\/\//,'');var menu=document.createElement('div');menu.style.cssText='position:absolute;display:none;flex-direction:column;gap:6px;padding:8px;border-radius:6px;background:var(--bg,#1a2230);border:1px solid var(--accent,#6b7a8f);box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:1000;white-space:nowrap';function lnk(href,txt){var a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener';a.textContent=txt;a.className=btn.className;a.style.textDecoration='none';return a;}menu.appendChild(lnk('https://translate.google.com/translate?sl=auto&tl=en&u='+encodeURIComponent(location.href),'Google Translate'));menu.appendChild(lnk('https://translate.kagi.com/'+u,'Kagi Translate'));document.body.appendChild(menu);function place(){var r=btn.getBoundingClientRect();menu.style.top=(window.scrollY+r.bottom+6)+'px';menu.style.left=(window.scrollX+r.right-menu.offsetWidth)+'px';}btn.addEventListener('click',function(e){e.preventDefault();if(menu.style.display!=='none'){menu.style.display='none';return;}menu.style.display='flex';place();});document.addEventListener('click',function(e){if(e.target!==btn&&!menu.contains(e.target))menu.style.display='none';});window.addEventListener('resize',function(){if(menu.style.display!=='none')place();});})();
 $('donateBtn').addEventListener('click', e => { e.stopPropagation(); $('donateDrop').classList.toggle('open'); });
 document.addEventListener('click', () => $('donateDrop').classList.remove('open'));
 
